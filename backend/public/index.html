@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XPCode — Level Up Your Code</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- GRAIN TEXTURE OVERLAY -->
+<div id="grain"></div>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- PLAYER HUD (fixed top bar) -->
+<div id="hud">
+  <div class="hud-left">
+    <div class="hud-logo">
+      <svg width="28" height="28" viewBox="0 0 64 64"><defs><linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><path d="M32 4 L56 14 L56 34 C56 48 44 58 32 62 C20 58 8 48 8 34 L8 14 Z" fill="url(#hg)"/><text x="32" y="40" font-family="monospace" font-size="20" font-weight="bold" fill="white" text-anchor="middle">XP</text></svg>
+      <span class="hud-logo-text">XPCode</span>
+    </div>
+    <div class="hud-xp-section">
+      <div class="hud-level-badge" id="hudLevel">LV.1</div>
+      <div class="hud-xp-bar-outer">
+        <div class="hud-xp-bar-inner" id="hudXpBar" style="width:0%"></div>
+        <div class="hud-xp-glow" id="hudXpGlow" style="left:0%"></div>
+      </div>
+      <span class="hud-xp-text" id="hudXpText">0 XP</span>
+    </div>
+  </div>
+
+  <div class="hud-center">
+    <div class="hud-avatar-wrap" id="hudAvatarWrap">
+      <span class="hud-avatar-emoji" id="hudAvatarEmoji">🧑‍💻</span>
+      <div class="hud-avatar-glow"></div>
+    </div>
+    <div class="hud-player-info">
+      <span class="hud-username" id="hudUsername">Coder</span>
+      <span class="hud-tier-label" id="hudTierLabel">🥉 Bronze</span>
+    </div>
+  </div>
+
+  <div class="hud-right">
+    <div class="hud-streak-badge">
+      <span class="hud-streak-fire">🔥</span>
+      <span id="hudStreak">0</span>
+      <span class="hud-streak-sub">streak</span>
+    </div>
+    <button class="hud-icon-btn" id="hackerBtn" onclick="toggleHackerMode()" title="Hacker Mode">💻</button>
+  </div>
+</div>
+
+<!-- MAIN LAYOUT -->
+<div id="app">
+  <aside class="sidebar">
+    <nav class="sidebar-nav">
+      <a class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>HQ</span>
+      </a>
+      <a class="nav-item" data-page="tasks" onclick="navigate('tasks')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+        <span>Missions</span>
+      </a>
+      <a class="nav-item" data-page="roadmap" onclick="navigate('roadmap')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+        <span>Roadmap</span>
+      </a>
+      <a class="nav-item" data-page="achievements" onclick="navigate('achievements')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></svg>
+        <span>Trophies</span>
+        <span class="nav-badge" id="achCount">0</span>
+      </a>
+      <a class="nav-item" data-page="recommend" onclick="navigate('recommend')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <span>AI Brain</span>
+      </a>
+      <a class="nav-item" data-page="history" onclick="navigate('history')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <span>Log</span>
+      </a>
+      <a class="nav-item" data-page="profile" onclick="navigate('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- HQ / DASHBOARD -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div class="page-title-row">
+          <h1>Player HQ</h1>
+          <div class="page-title-badge">LIVE</div>
+        </div>
+        <p class="page-subtitle">Your battlefield status at a glance</p>
+      </div>
+
+      <div class="daily-challenge-banner" id="dailyBanner">
+        <div class="dc-pulse"></div>
+        <div class="dc-left">
+          <span class="dc-crown">👑</span>
+          <div>
+            <div class="dc-label">DAILY MISSION</div>
+            <div class="dc-title" id="dcTitle">Loading…</div>
+          </div>
+        </div>
+        <div class="dc-right">
+          <span class="dc-xp" id="dcXp"></span>
+          <button class="dc-btn ripple" id="dcBtn" onclick="completeDailyChallenge()">Accept</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="glass-card stat-card accent-purple">
+          <div class="stat-icon-wrap purple-glow">⚡</div>
+          <div class="stat-info"><span class="stat-value" id="dashXP">0</span><span class="stat-label">Total XP</span></div>
+        </div>
+        <div class="glass-card stat-card accent-blue">
+          <div class="stat-icon-wrap blue-glow">🎯</div>
+          <div class="stat-info"><span class="stat-value" id="dashLevel">1</span><span class="stat-label">Level</span></div>
+        </div>
+        <div class="glass-card stat-card accent-green">
+          <div class="stat-icon-wrap green-glow">✅</div>
+          <div class="stat-info"><span class="stat-value" id="dashCompleted">0</span><span class="stat-label">Completed</span></div>
+        </div>
+        <div class="glass-card stat-card accent-gold">
+          <div class="stat-icon-wrap gold-glow" id="dashTierIcon">🥉</div>
+          <div class="stat-info"><span class="stat-value" id="dashTier">Bronze</span><span class="stat-label">Tier</span></div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="glass-card tier-progress-card">
+          <h2 class="card-title">⚔️ Tier Progress</h2>
+          <div class="tier-milestones">
+            <div class="milestone" id="mBronze"><div class="ms-icon">🛡️</div><span>Bronze</span><small>0 XP</small></div>
+            <div class="milestone-line"><div class="milestone-line-fill" id="line1"></div></div>
+            <div class="milestone" id="mSilver"><div class="ms-icon">🛡️</div><span>Silver</span><small>1,000</small></div>
+            <div class="milestone-line"><div class="milestone-line-fill" id="line2"></div></div>
+            <div class="milestone" id="mGold"><div class="ms-icon">🛡️</div><span>Gold</span><small>5,000</small></div>
+          </div>
+          <div class="tier-xp-detail" id="tierXpDetail">0 / 1,000 XP to Silver</div>
+        </div>
+
+        <div class="glass-card tip-card">
+          <h2 class="card-title">💡 Intel Drop</h2>
+          <p class="tip-text" id="tipText"></p>
+          <span class="tip-tag" id="tipTag"></span>
+        </div>
+
+        <div class="glass-card category-card">
+          <h2 class="card-title">📊 Skill Matrix</h2>
+          <div id="categoryBars" class="category-bars"></div>
+        </div>
+
+        <div class="glass-card recent-card">
+          <h2 class="card-title">📜 Recent Ops</h2>
+          <div id="recentActivity" class="activity-list">
+            <div class="empty-state">No ops logged. Deploy to the field!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MISSION BOARD (TASKS) -->
+    <section id="page-tasks" class="page">
+      <div class="page-header">
+        <div class="page-title-row">
+          <h1>Mission Board</h1>
+          <div class="page-title-badge">CONTRACT</div>
+        </div>
+        <p class="page-subtitle">Accept missions to earn XP and rank up your tier</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all" onclick="filterTasks('all')">All Ops</button>
+        <button class="filter-btn" data-filter="easy" onclick="filterTasks('easy')">⬜ Recon</button>
+        <button class="filter-btn" data-filter="medium" onclick="filterTasks('medium')">🟧 Assault</button>
+        <button class="filter-btn" data-filter="hard" onclick="filterTasks('hard')">🟥 Elite</button>
+      </div>
+      <div class="tasks-grid" id="tasksGrid"><div class="loading-spinner">Syncing missions…</div></div>
+    </section>
+
+    <!-- TASK DETAIL (pixel styled) -->
+    <section id="page-task-detail" class="page">
+      <button class="pixel-back-btn ripple" onclick="navigate('tasks')">◀ BACK TO MISSIONS</button>
+
+      <div class="pixel-detail-layout">
+        <!-- Left: Task Info -->
+        <div class="pixel-info-panel">
+          <div class="pixel-task-meta-row">
+            <span class="pixel-category-tag" id="detailCategory">Backend</span>
+            <span class="pixel-daily-badge" id="detailDailyBadge" style="display:none">👑 DAILY</span>
+          </div>
+          <h2 class="pixel-task-title" id="detailTitle">Mission Title</h2>
+          <div class="pixel-stats-grid">
+            <div class="pixel-stat-box">
+              <div class="pixel-stat-label">DIFFICULTY</div>
+              <div class="pixel-stat-val" id="detailDifficulty">ELITE</div>
+            </div>
+            <div class="pixel-stat-box gold-box">
+              <div class="pixel-stat-label">XP REWARD</div>
+              <div class="pixel-stat-val gold" id="detailXp">+500 XP</div>
+            </div>
+            <div class="pixel-stat-box">
+              <div class="pixel-stat-label">CATEGORY</div>
+              <div class="pixel-stat-val" id="detailCategoryVal">Backend</div>
+            </div>
+            <div class="pixel-stat-box">
+              <div class="pixel-stat-label">STATUS</div>
+              <div class="pixel-stat-val" id="detailStatus">AVAILABLE</div>
+            </div>
+          </div>
+          <div class="pixel-desc-box">
+            <div class="pixel-desc-label">MISSION BRIEF</div>
+            <p class="pixel-desc-text" id="detailDesc">Mission description.</p>
+          </div>
+          <div class="pixel-tags-row" id="detailTags"></div>
+        </div>
+
+        <!-- Right: Timer Panel -->
+        <div class="pixel-timer-panel">
+          <div class="pixel-panel-title">⏱ SELECT TIME</div>
+          <div class="pixel-time-chips" id="detailTimeChips">
+            <button class="pixel-time-chip" onclick="selectDetailTime(15,this)">15 MIN</button>
+            <button class="pixel-time-chip" onclick="selectDetailTime(30,this)">30 MIN</button>
+            <button class="pixel-time-chip" onclick="selectDetailTime(45,this)">45 MIN</button>
+            <button class="pixel-time-chip active" onclick="selectDetailTime(60,this)">60 MIN</button>
+            <button class="pixel-time-chip" onclick="selectDetailTime(90,this)">90 MIN</button>
+            <button class="pixel-time-chip" onclick="selectDetailTime(120,this)">2 HRS</button>
+          </div>
+
+          <div class="pixel-clock-wrap">
+            <div class="pixel-clock-screen">
+              <div class="pixel-clock-scanlines"></div>
+              <div class="pixel-clock-time" id="detailTimerDisplay">60:00</div>
+              <div class="pixel-clock-status" id="detailTimerStatus">READY</div>
+            </div>
+            <div class="pixel-progress-wrap">
+              <div class="pixel-progress-track">
+                <div class="pixel-progress-fill" id="detailTimerBar" style="width:100%"></div>
+              </div>
+              <div class="pixel-progress-labels">
+                <span>START</span><span>END</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pixel-ctrl-row">
+            <button class="pixel-ctrl-btn" onclick="resetDetailTimer()">↺ RESET</button>
+            <button class="pixel-play-btn ripple" id="detailPlayBtn" onclick="toggleDetailTimer()">▶ START</button>
+          </div>
+
+          <button class="pixel-complete-btn ripple" id="detailCompleteBtn" onclick="completeFromDetail()">
+            ⚡ MARK MISSION COMPLETE
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="page-roadmap" class="page">
+      <div class="page-header">
+        <div class="page-title-row">
+          <h1>Level Roadmap</h1>
+          <div class="page-title-badge">MAP</div>
+        </div>
+        <p class="page-subtitle">Conquer levels to unlock your full potential</p>
+      </div>
+      <div id="roadmapGrid" class="roadmap-grid"></div>
+    </section>
+
+    <!-- TROPHIES (ACHIEVEMENTS) -->
+    <section id="page-achievements" class="page">
+      <div class="page-header">
+        <div class="page-title-row">
+          <h1>Trophy Room</h1>
+          <div class="page-title-badge">HALL</div>
+        </div>
+        <p class="page-subtitle">Milestones earned in battle</p>
+      </div>
+      <div class="ach-summary" id="achSummary"></div>
+      <div class="ach-grid" id="achGrid"><div class="loading-spinner">Loading trophies…</div></div>
+    </section>
+
+    <!-- AI BRAIN (RECOMMENDATIONS) -->
+    <section id="page-recommend" class="page">
+      <div class="page-header">
+        <div class="page-title-row">
+          <h1>AI Tactician</h1>
+          <div class="page-title-badge">INTEL</div>
+        </div>
+        <p class="page-subtitle">Personalized mission intel based on your current status</p>
+      </div>
+      <div class="rec-controls glass-card">
+        <h2 class="card-title">🤖 Tactical Briefing</h2>
+        <p style="color:var(--text2);font-size:13px;margin-bottom:18px">Calibrate your status before the AI deploys your mission queue.</p>
+        <div class="rec-inputs">
+          <div class="rec-input-group">
+            <label class="rec-label">😄 Mood</label>
+            <div class="chip-group" id="moodChips">
+              <button class="chip" onclick="setChip('mood','low',this)">😴 Low</button>
+              <button class="chip" onclick="setChip('mood','good',this)">🙂 Good</button>
+              <button class="chip active" onclick="setChip('mood','great',this)">🔥 Great</button>
+            </div>
+          </div>
+          <div class="rec-input-group">
+            <label class="rec-label">⚡ Energy</label>
+            <div class="chip-group" id="energyChips">
+              <button class="chip" onclick="setChip('energy','low',this)">🪫 Low</button>
+              <button class="chip active" onclick="setChip('energy','medium',this)">🔋 Medium</button>
+              <button class="chip" onclick="setChip('energy','high',this)">⚡ High</button>
+            </div>
+          </div>
+          <div class="rec-input-group">
+            <label class="rec-label">⏱ Time Available</label>
+            <div class="chip-group" id="timeChips">
+              <button class="chip" onclick="setChip('time','20',this)">20 min</button>
+              <button class="chip" onclick="setChip('time','40',this)">40 min</button>
+              <button class="chip active" onclick="setChip('time','60',this)">1 hour</button>
+              <button class="chip" onclick="setChip('time','120',this)">2+ hrs</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn-primary rec-btn ripple" id="getRecsBtn" onclick="fetchRecommendations()">
+          <span id="recBtnText">⚡ Deploy AI Tactician</span>
+        </button>
+      </div>
+
+      <div id="recResults" style="display:none">
+        <div class="gm-panel glass-card">
+          <div class="gm-header">
+            <div class="gm-avatar-wrap">
+              <span class="gm-avatar-emoji">🤖</span>
+              <div class="gm-avatar-pulse"></div>
+            </div>
+            <div class="gm-header-info">
+              <span class="gm-name">GAME MASTER</span>
+              <span class="gm-status">● ONLINE</span>
+            </div>
+          </div>
+          <div class="gm-bubble">
+            <div class="gm-typing" id="gmTyping" style="display:none"><span></span><span></span><span></span></div>
+            <p id="gmMessage" class="gm-text"></p>
+          </div>
+        </div>
+
+        <div class="missions-section">
+          <div class="missions-label">MISSION QUEUE</div>
+          <div class="rec-cards" id="recCards"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY / LOG -->
+    <section id="page-history" class="page">
+      <div class="page-header">
+        <div class="page-title-row">
+          <h1>Operations Log</h1>
+          <div class="page-title-badge">ARCHIVE</div>
+        </div>
+        <p class="page-subtitle">All completed missions on record</p>
+      </div>
+      <div id="historyList" class="history-list"><div class="loading-spinner">Retrieving logs…</div></div>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="page-profile" class="page">
+      <div class="page-header">
+        <div class="page-title-row">
+          <h1>Agent Profile</h1>
+          <div class="page-title-badge">DOSSIER</div>
+        </div>
+        <p class="page-subtitle">Customize your operative identity</p>
+      </div>
+      <div class="profile-layout">
+        <div class="glass-card profile-avatar-card">
+          <div class="profile-avatar-display">
+            <div class="profile-avatar-ring" id="profileRing">
+              <div class="profile-avatar-inner">
+                <span class="profile-avatar-emoji" id="profileEmoji">🧑‍💻</span>
+              </div>
+              <div class="profile-avatar-glow"></div>
+            </div>
+            <div class="profile-tier-label" id="profileTierLabel">Bronze Shield</div>
+            <div class="profile-xp-display" id="profileXpDisplay">0 XP · Level 1</div>
+          </div>
+          <div class="tier-shields">
+            <div class="tier-shield-item" id="shieldBronze"><span class="shield-icon">🛡️</span><div><span>Bronze</span><br><span class="shield-req">0 XP</span></div></div>
+            <div class="tier-shield-item" id="shieldSilver"><span class="shield-icon">🛡️</span><div><span>Silver</span><br><span class="shield-req">1,000 XP</span></div></div>
+            <div class="tier-shield-item" id="shieldGold"><span class="shield-icon">🛡️</span><div><span>Gold</span><br><span class="shield-req">5,000 XP</span></div></div>
+          </div>
+        </div>
+
+        <div class="glass-card profile-form-card">
+          <h2 class="card-title">Edit Operative</h2>
+          <form id="profileForm" onsubmit="saveProfile(event)">
+            <div class="form-group">
+              <label class="form-label">Operative Name</label>
+              <input type="text" id="profileName" class="form-input" placeholder="Enter callsign" maxlength="30" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Identity</label>
+              <div class="gender-options">
+                <label class="gender-option"><input type="radio" name="gender" value="male"/><span class="gender-btn"><span>♂️</span>Male</span></label>
+                <label class="gender-option"><input type="radio" name="gender" value="female"/><span class="gender-btn"><span>♀️</span>Female</span></label>
+                <label class="gender-option"><input type="radio" name="gender" value="other"/><span class="gender-btn"><span>⚧️</span>Other</span></label>
+                <label class="gender-option"><input type="radio" name="gender" value="prefer_not"/><span class="gender-btn"><span>🤐</span>Classified</span></label>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary ripple" id="saveProfileBtn">Save Dossier</button>
+            <div class="save-feedback" id="saveFeedback"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- LEVEL UP OVERLAY -->
+<div id="levelUpOverlay" class="levelup-overlay" style="display:none">
+  <div class="levelup-box">
+    <div class="levelup-rings"></div>
+    <div class="levelup-burst">✨</div>
+    <div class="levelup-label">LEVEL UP</div>
+    <div class="levelup-num" id="levelUpNum">2</div>
+    <div class="levelup-sub">You're growing stronger!</div>
+    <div class="levelup-close" onclick="document.getElementById('levelUpOverlay').style.display='none'">CONTINUE →</div>
+  </div>
+</div>
+
+<!-- ACHIEVEMENT POPUP -->
+<div id="achPopup" class="ach-popup" style="display:none">
+  <div class="ach-popup-icon" id="achPopupIcon">🏆</div>
+  <div class="ach-popup-text">
+    <div class="ach-popup-label">Achievement Unlocked!</div>
+    <div class="ach-popup-title" id="achPopupTitle"></div>
+  </div>
+</div>
+
+<!-- XP BURST (appears on task complete) -->
+<div id="xpBurst" class="xp-burst" style="display:none">+<span id="xpBurstVal">0</span> XP</div>
+
+<!-- TASK TIMER MODAL -->
+<div id="timerModal" class="timer-overlay" style="display:none" onclick="handleTimerOverlayClick(event)">
+  <div class="timer-modal glass-card">
+    <button class="timer-close-btn" onclick="closeTimer()">✕</button>
+
+    <div class="timer-task-meta">
+      <span class="timer-category-badge" id="timerCategory">Backend</span>
+      <span class="timer-daily-badge" id="timerDailyBadge" style="display:none">👑 Daily</span>
+    </div>
+    <h2 class="timer-title" id="timerTitle">Mission Title</h2>
+    <p class="timer-desc" id="timerDesc">Mission description goes here.</p>
+
+    <div class="timer-circle-wrap">
+      <svg class="timer-svg" viewBox="0 0 220 220">
+        <defs>
+          <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#6366f1"/>
+          </linearGradient>
+        </defs>
+        <circle class="timer-ring-bg" cx="110" cy="110" r="95"/>
+        <circle class="timer-ring-fill" id="timerRingFill" cx="110" cy="110" r="95"
+          stroke-dasharray="597" stroke-dashoffset="0" stroke="url(#timerGrad)"
+          stroke-linecap="round" transform="rotate(-90 110 110)"/>
+      </svg>
+      <div class="timer-inner">
+        <div class="timer-display" id="timerDisplay">00:00</div>
+        <div class="timer-status-label" id="timerStatusLabel">READY</div>
+      </div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="timer-ctrl-btn timer-reset" onclick="resetTimer()" title="Reset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        Reset
+      </button>
+      <button class="timer-ctrl-btn timer-play" id="timerPlayBtn" onclick="toggleTimer()">
+        <span id="timerPlayIcon">▶</span>
+        <span id="timerPlayLabel">Start</span>
+      </button>
+      <div class="timer-xp-display">
+        <div class="timer-xp-val" id="timerXpVal">+0</div>
+        <div class="timer-xp-label">XP Reward</div>
+      </div>
+    </div>
+
+    <button class="timer-complete-btn ripple" id="timerCompleteBtn" onclick="completeFromTimer()">
+      ⚡ Mark Mission Complete
+    </button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<div id="confetti-container"></div>
+<script src="/app.js"></script>
+</body>
+</html>
